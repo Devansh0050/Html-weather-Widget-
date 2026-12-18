@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft warm halo behind sun -->
+    <path
+        android:fillAlpha="0.22"
+        android:fillColor="#FFD28A"
+        android:pathData="M62,25 A20,20 0 1,1 61.99,25 Z" />
+
+    <!-- Radiant golden sun -->
+    <path android:pathData="M62,32 A13,13 0 1,1 61.99,32 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="72"
+                android:endY="56"
+                android:startX="52"
+                android:startY="32"
+                android:type="linear">
+                <item android:color="#FFF3A1" android:offset="0" />
+                <item android:color="#FFBD4A" android:offset="0.55" />
+                <item android:color="#FF7224" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Bold mint cloud silhouette in foreground -->
+    <path
+        android:fillColor="#72E6D5"
+        android:pathData="M36,61 C31.03,61 27,56.97 27,52 C27,47.53 30.27,43.82 34.55,43.12 C36.13,37.85 41.01,34 46.8,34 C53.08,34 58.31,38.51 59.41,44.46 C62.73,45.1 65.25,48.02 65.25,51.55 C65.25,56.77 61.02,61 55.8,61 Z" />
+
+    <!-- Solar day-progress track bar -->
+    <path android:pathData="M31,69 L77,69 A3.5,3.5 0 0,1 77,76 L31,76 A3.5,3.5 0 0,1 31,69 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="77"
+                android:endY="72.5"
+                android:startX="31"
+                android:startY="72.5"
+                android:type="linear">
+                <item android:color="#FF6A1A" android:offset="0" />
+                <item android:color="#FFE000" android:offset="0.52" />
+                <item android:color="#72E6D5" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Glowing position marker on the track -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M61,66.5 A6,6 0 1,1 60.99,66.5 Z" />
+    <path
+        android:fillColor="#0E2E2A"
+        android:pathData="M61,69.5 A3,3 0 1,1 60.99,69.5 Z" />
+</vector>

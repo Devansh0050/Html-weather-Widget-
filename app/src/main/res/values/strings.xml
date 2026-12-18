@@ -1,0 +1,104 @@
+<resources>
+    <string name="app_name">Solstice</string>
+    <string name="widget_name">Solstice Weather</string>
+    <string name="widget_description">Live weather, AQI, expressive clock, and solar day-progress bar that adapts to any home screen size.</string>
+
+    <!-- Header & actions -->
+    <string name="action_add_widget">Add Widget</string>
+    <string name="action_done_widget">Apply</string>
+    <string name="action_refresh">Refresh weather</string>
+    <string name="action_refresh_now">Refresh now</string>
+    <string name="action_reset_defaults">Reset defaults</string>
+    <string name="action_pick_wallpaper">Pick wallpaper photo</string>
+    <string name="action_use_gps">Use GPS</string>
+    <string name="action_auto_ip">Auto IP</string>
+    <string name="action_search_city">Search city</string>
+    <string name="action_clear_search">Clear search</string>
+    <string name="action_ok">Got it</string>
+
+    <!-- Tabs -->
+    <string name="tab_theme">Theme</string>
+    <string name="tab_fonts">Fonts</string>
+    <string name="tab_layout">Layout</string>
+    <string name="tab_data">Data</string>
+
+    <!-- Appearance & Theme -->
+    <string name="section_appearance">Appearance</string>
+    <string name="mode_auto">Auto</string>
+    <string name="mode_dark">Dark</string>
+    <string name="mode_light">Light</string>
+    <string name="section_palette">Color Palette</string>
+    <string name="section_glass">Surface &amp; Glass</string>
+    <string name="label_bg_opacity">Background opacity</string>
+    <string name="label_border_opacity">Border &amp; edge glow</string>
+    <string name="label_corner_radius">Corner radius</string>
+    <string name="label_ambient_glow">Ambient radial glow</string>
+    <string name="desc_ambient_glow">Soft primary and warm corner accents</string>
+    <string name="label_text_shadow">Contrast shadow</string>
+    <string name="desc_text_shadow">Boosts legibility over bright wallpapers</string>
+
+    <!-- Fonts -->
+    <string name="section_clock_font">Clock Typeface</string>
+    <string name="section_body_font">Weather &amp; Label Font</string>
+    <string name="section_clock_style">Clock Styling</string>
+    <string name="label_clock_scale">Clock size</string>
+    <string name="label_two_tone_clock">Two-tone minutes</string>
+    <string name="desc_two_tone_clock">Tints minutes in the active accent color</string>
+    <string name="label_use_24h">24-hour clock</string>
+    <string name="desc_use_24h">Hide AM/PM indicator</string>
+
+    <!-- Layout -->
+    <string name="section_time_elements">Clock &amp; Date</string>
+    <string name="section_weather_elements">Weather &amp; Air Quality</string>
+    <string name="section_solar_elements">Solar Timeline</string>
+    <string name="section_units_tap">Units &amp; Tap Action</string>
+    <string name="label_show_clock">Show clock</string>
+    <string name="label_show_weekday">Show weekday</string>
+    <string name="label_show_date">Show short date</string>
+    <string name="label_show_condition">Show condition</string>
+    <string name="label_show_weather_icon">Show weather icon</string>
+    <string name="label_show_aqi">Show AQI badge</string>
+    <string name="label_show_high_low">Show high / low</string>
+    <string name="label_show_city">Show city name</string>
+    <string name="label_show_solar">Show solar track</string>
+    <string name="label_show_sun_times">Show sunrise &amp; sunset</string>
+    <string name="label_show_day_progress">Show day progress pill</string>
+    <string name="label_temp_unit">Temperature unit</string>
+    <string name="label_tap_action">When tapping widget</string>
+    <string name="tap_refresh">Refresh</string>
+    <string name="tap_customize">Customize</string>
+
+    <!-- Data -->
+    <string name="section_location">Location</string>
+    <string name="hint_search_city">Search any city (e.g. Tokyo, Mumbai)</string>
+    <string name="location_searching">Searching cities…</string>
+    <string name="location_no_results">No matching cities found</string>
+    <string name="location_mode_auto">Auto-detected via IP</string>
+    <string name="location_mode_gps">Device location</string>
+    <string name="location_mode_custom">Pinned city</string>
+    <string name="section_refresh_interval">Refresh Interval</string>
+    <string name="desc_refresh_interval">Live weather syncs via Open-Meteo when connected. Clock updates automatically.</string>
+    <string name="section_live_status">Live Feed</string>
+    <string name="status_updating">Updating…</string>
+    <string name="status_just_now">Updated just now</string>
+    <string name="status_minutes_ago">Updated %1$dm ago</string>
+    <string name="status_hours_ago">Updated %1$dh ago</string>
+    <string name="status_not_synced">Waiting for first sync</string>
+    <string name="status_offline">Could not reach weather service. Showing last saved data.</string>
+    <string name="status_location_denied">Location permission denied. Using IP-based location instead.</string>
+    <string name="status_widget_applied">Home screen widgets updated</string>
+    <string name="status_pin_requested">Follow the prompt to place Solstice on your home screen</string>
+
+    <!-- Pin fallback dialog -->
+    <string name="pin_dialog_title">Add to Home Screen</string>
+    <string name="pin_dialog_body">Your launcher does not support one-tap widget pinning. Long-press any empty space on your home screen, choose Widgets, and drag Solstice Weather onto your screen. Resize it freely to any shape.</string>
+
+    <!-- Preview -->
+    <string name="preview_drag_hint">Drag corner to resize</string>
+    <string name="preview_widget_cd">Live preview of the Solstice weather widget</string>
+    <string name="preview_resize_cd">Drag to resize widget preview</string>
+    <string name="preview_wallpaper_cd">Switch preview wallpaper to %1$s</string>
+    <string name="preview_custom_size">Custom</string>
+    <string name="editing_widget_badge">Widget #%1$d</string>
+    <string name="editing_all_widgets">All widgets</string>
+</resources>

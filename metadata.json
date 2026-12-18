@@ -1,0 +1,6 @@
+{
+  "name": "Solstice",
+  "description": "Customizable live weather and solar clock home screen widget with Material 3 themes, opacity controls, custom fonts, and adaptive sizing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
