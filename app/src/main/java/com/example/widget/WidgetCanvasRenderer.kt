@@ -12,6 +12,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.os.Build
+import com.example.model.LocationMode
 import com.example.model.TimeFormatUtils
 import com.example.model.WeatherData
 import com.example.model.WeatherIconKind
@@ -22,6 +23,37 @@ import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
+
+data class ClockOverlaySpec(
+  val visible: Boolean,
+  val slotPadLeftDp: Float,
+  val slotPadTopDp: Float,
+  val slotPadRightDp: Float,
+  val slotPadBottomDp: Float,
+  val clockSizeDp: Float,
+  val periodSizeDp: Float,
+  val metaSizeDp: Float,
+  val colonMarginDp: Float,
+  val colonLiftDp: Float,
+  val periodGapDp: Float,
+  val periodLiftDp: Float,
+  val metaGapDp: Float,
+  val showPeriod: Boolean,
+  val showWeekday: Boolean,
+  val showDate: Boolean,
+  val use24Hour: Boolean,
+  val hourColor: Int,
+  val colonColor: Int,
+  val minuteColor: Int,
+  val periodColor: Int,
+  val metaColor: Int,
+  val timeZoneId: String?,
+)
+
+data class RenderedWidgetResult(
+  val bitmap: Bitmap,
+  val clockSpec: ClockOverlaySpec?,
+)
 
 object WidgetCanvasRenderer {
   private const val MAX_BITMAP_PIXELS = 780_000f
@@ -60,7 +92,42 @@ object WidgetCanvasRenderer {
     config: WidgetConfig,
     weather: WeatherData?,
     nowMillis: Long = System.currentTimeMillis(),
-  ): Bitmap {
+  ): Bitmap = renderInternal(
+    context = context,
+    widthDp = widthDp,
+    heightDp = heightDp,
+    config = config,
+    weather = weather,
+    nowMillis = nowMillis,
+    drawClockText = true,
+  ).bitmap
+
+  fun renderWidget(
+    context: Context,
+    widthDp: Float,
+    heightDp: Float,
+    config: WidgetConfig,
+    weather: WeatherData?,
+    nowMillis: Long = System.currentTimeMillis(),
+  ): RenderedWidgetResult = renderInternal(
+    context = context,
+    widthDp = widthDp,
+    heightDp = heightDp,
+    config = config,
+    weather = weather,
+    nowMillis = nowMillis,
+    drawClockText = false,
+  )
+
+  private fun renderInternal(
+    context: Context,
+    widthDp: Float,
+    heightDp: Float,
+    config: WidgetConfig,
+    weather: WeatherData?,
+    nowMillis: Long,
+    drawClockText: Boolean,
+  ): RenderedWidgetResult {
     val safeW = widthDp.coerceAtLeast(64f)
     val safeH = heightDp.coerceAtLeast(36f)
     val density = context.resources.displayMetrics.density.coerceIn(1.5f, 3.0f)
@@ -87,7 +154,7 @@ object WidgetCanvasRenderer {
     val canvas = Canvas(bitmap)
     val isDark = WidgetPalettes.resolveIsDark(context, config.appearanceMode)
     val palette = WidgetPalettes.resolve(context, config.themePreset, isDark)
-    drawWidget(
+    val clockSpec = drawWidget(
       canvas = canvas,
       widthDp = safeW,
       heightDp = safeH,
@@ -98,8 +165,9 @@ object WidgetCanvasRenderer {
       palette = palette,
       nowMillis = nowMillis,
       context = context,
+      drawClockText = drawClockText,
     )
-    return bitmap
+    return RenderedWidgetResult(bitmap = bitmap, clockSpec = clockSpec)
   }
 
   fun drawWidget(
@@ -113,8 +181,9 @@ object WidgetCanvasRenderer {
     palette: WidgetPalette,
     nowMillis: Long,
     context: Context,
-  ) {
-    if (widthDp <= 10f || heightDp <= 10f) return
+    drawClockText: Boolean = true,
+  ): ClockOverlaySpec? {
+    if (widthDp <= 10f || heightDp <= 10f) return null
     val tz = weather?.timezone ?: config.customTimeZone
     val parts = TimeFormatUtils.zonedParts(nowMillis, tz)
     val srMin = weather?.sunriseMinutes ?: (6 * 60)
@@ -144,6 +213,13 @@ object WidgetCanvasRenderer {
     val canShadow = config.textShadow &&
       (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P || !canvas.isHardwareAccelerated)
 
+    val clockTz = if (config.locationMode == LocationMode.CUSTOM) {
+      weather?.timezone?.takeIf { it.isNotBlank() && it != "auto" }
+        ?: config.customTimeZone?.takeIf { it.isNotBlank() && it != "auto" }
+    } else {
+      null
+    }
+
     canvas.save()
     canvas.scale(scaleX, scaleY)
 
@@ -157,15 +233,16 @@ object WidgetCanvasRenderer {
       else -> LayoutMode.STANDARD_FULL
     }
 
-    when (mode) {
-      LayoutMode.MICRO -> drawMicro(canvas, widthDp, heightDp, config, strings, palette, canShadow, context)
-      LayoutMode.ULTRA_SHORT -> drawUltraShort(canvas, widthDp, heightDp, config, strings, palette, canShadow, context)
-      LayoutMode.COMPACT_BANNER -> drawCompactBanner(canvas, widthDp, heightDp, config, strings, palette, canShadow, context)
-      LayoutMode.NARROW_TALL -> drawNarrowTall(canvas, widthDp, heightDp, config, strings, palette, canShadow, context)
-      LayoutMode.STANDARD_FULL -> drawStandardFull(canvas, widthDp, heightDp, config, strings, palette, canShadow, context)
+    val clockSpec = when (mode) {
+      LayoutMode.MICRO -> drawMicro(canvas, widthDp, heightDp, config, strings, palette, canShadow, context, drawClockText, clockTz)
+      LayoutMode.ULTRA_SHORT -> drawUltraShort(canvas, widthDp, heightDp, config, strings, palette, canShadow, context, drawClockText, clockTz)
+      LayoutMode.COMPACT_BANNER -> drawCompactBanner(canvas, widthDp, heightDp, config, strings, palette, canShadow, context, drawClockText, clockTz)
+      LayoutMode.NARROW_TALL -> drawNarrowTall(canvas, widthDp, heightDp, config, strings, palette, canShadow, context, drawClockText, clockTz)
+      LayoutMode.STANDARD_FULL -> drawStandardFull(canvas, widthDp, heightDp, config, strings, palette, canShadow, context, drawClockText, clockTz)
     }
 
     canvas.restore()
+    return clockSpec
   }
 
   private fun drawPanelBackground(
@@ -273,7 +350,9 @@ object WidgetCanvasRenderer {
     palette: WidgetPalette,
     canShadow: Boolean,
     context: Context,
-  ) {
+    drawClockText: Boolean,
+    clockTimeZoneId: String?,
+  ): ClockOverlaySpec? {
     val pad = clamp(min(w, h) * 0.11f, 6f, 12f)
     val availW = w - pad * 2f
     val availH = h - pad * 2f
@@ -296,8 +375,10 @@ object WidgetCanvasRenderer {
         context = context,
       )
       val clockCy = pad + availH * 0.72f
-      drawClockStack(
+      return drawClockStack(
         canvas = canvas,
+        canvasW = w,
+        canvasH = h,
         centerX = w / 2f,
         centerY = clockCy,
         maxWidth = availW,
@@ -310,6 +391,8 @@ object WidgetCanvasRenderer {
         palette = palette,
         canShadow = canShadow,
         context = context,
+        drawClockText = drawClockText,
+        clockTimeZoneId = clockTimeZoneId,
       )
     } else {
       val tempSize = clamp(min(availW * 0.30f, availH * 0.56f), 14f, 28f)
@@ -326,6 +409,7 @@ object WidgetCanvasRenderer {
         canShadow = canShadow,
         context = context,
       )
+      return null
     }
   }
 
@@ -338,7 +422,9 @@ object WidgetCanvasRenderer {
     palette: WidgetPalette,
     canShadow: Boolean,
     context: Context,
-  ) {
+    drawClockText: Boolean,
+    clockTimeZoneId: String?,
+  ): ClockOverlaySpec? {
     val padX = clamp(w * 0.045f, 10f, 18f)
     val cy = h / 2f
     val innerW = w - padX * 2f
@@ -369,8 +455,10 @@ object WidgetCanvasRenderer {
       }
 
       val centerAvailW = (innerW - max(leftW, rightW) * 2f - 12f).coerceAtLeast(innerW * 0.32f)
-      drawClockStack(
+      return drawClockStack(
         canvas = canvas,
+        canvasW = w,
+        canvasH = h,
         centerX = w / 2f,
         centerY = cy,
         maxWidth = centerAvailW,
@@ -383,10 +471,14 @@ object WidgetCanvasRenderer {
         palette = palette,
         canShadow = canShadow,
         context = context,
+        drawClockText = drawClockText,
+        clockTimeZoneId = clockTimeZoneId,
       )
     } else if (config.showClock) {
-      drawClockStack(
+      val spec = drawClockStack(
         canvas = canvas,
+        canvasW = w,
+        canvasH = h,
         centerX = padX + innerW * 0.30f,
         centerY = cy,
         maxWidth = innerW * 0.54f,
@@ -399,6 +491,8 @@ object WidgetCanvasRenderer {
         palette = palette,
         canShadow = canShadow,
         context = context,
+        drawClockText = drawClockText,
+        clockTimeZoneId = clockTimeZoneId,
       )
       drawTempCluster(
         canvas = canvas,
@@ -413,6 +507,7 @@ object WidgetCanvasRenderer {
         canShadow = canShadow,
         context = context,
       )
+      return spec
     } else {
       drawTempCluster(
         canvas = canvas,
@@ -431,6 +526,7 @@ object WidgetCanvasRenderer {
         val condPaint = bodyPaint(context, config, clamp(h * 0.27f, 11f, 14f), 700, palette.tertiary)
         drawCenteredText(canvas, ellipsize(s.condition, condPaint, innerW * 0.55f), padX, cy, condPaint)
       }
+      return null
     }
   }
 
@@ -443,7 +539,9 @@ object WidgetCanvasRenderer {
     palette: WidgetPalette,
     canShadow: Boolean,
     context: Context,
-  ) {
+    drawClockText: Boolean,
+    clockTimeZoneId: String?,
+  ): ClockOverlaySpec? {
     val padY = clamp(h * 0.085f, 8f, 15f)
     val padX = clamp(w * 0.048f, 12f, 22f)
     val innerW = w - padX * 2f
@@ -493,6 +591,7 @@ object WidgetCanvasRenderer {
       context = context,
     )
 
+    var clockSpec: ClockOverlaySpec? = null
     if (config.showClock) {
       val safeLeft = padX + leftW + 8f
       val safeRight = w - padX - rightW - 8f
@@ -503,8 +602,10 @@ object WidgetCanvasRenderer {
       val showWd = (config.showWeekday || config.showDate) && topAreaH >= 44f
       val baseClock = clamp(min(w * 0.088f, topAreaH * (if (showWd) 0.50f else 0.66f)), 16f, 38f)
 
-      drawClockStack(
+      clockSpec = drawClockStack(
         canvas = canvas,
+        canvasW = w,
+        canvasH = h,
         centerX = clockCenterX,
         centerY = topCy,
         maxWidth = clockMaxW,
@@ -517,6 +618,8 @@ object WidgetCanvasRenderer {
         palette = palette,
         canShadow = canShadow,
         context = context,
+        drawClockText = drawClockText,
+        clockTimeZoneId = clockTimeZoneId,
       )
     }
 
@@ -535,6 +638,7 @@ object WidgetCanvasRenderer {
         context = context,
       )
     }
+    return clockSpec
   }
 
   private fun drawNarrowTall(
@@ -546,7 +650,9 @@ object WidgetCanvasRenderer {
     palette: WidgetPalette,
     canShadow: Boolean,
     context: Context,
-  ) {
+    drawClockText: Boolean,
+    clockTimeZoneId: String?,
+  ): ClockOverlaySpec? {
     val cqmin = min(w, h)
     val padX = clamp(w * 0.085f, 9f, 16f)
     val padY = clamp(h * 0.065f, 9f, 18f)
@@ -568,7 +674,6 @@ object WidgetCanvasRenderer {
     val showRange = config.showHighLow && h >= 135f && w >= 115f
     val condH = if (showCond) clamp(cqmin * 0.095f, 10.5f, 13.5f) + 4f else 0f
     val rangeH = if (showRange) 18f else 0f
-    val topH = tempSize + condH + rangeH
 
     val topStart = padY
     drawTempCluster(
@@ -599,13 +704,16 @@ object WidgetCanvasRenderer {
       cursorY += rangeH
     }
 
+    var clockSpec: ClockOverlaySpec? = null
     if (config.showClock) {
       val midTop = cursorY + 4f
       val midBottom = h - padY - solarH - (if (showSolar) 4f else 0f)
       val midH = (midBottom - midTop).coerceAtLeast(20f)
       val showWd = (config.showWeekday || config.showDate) && midH >= 38f
-      drawClockStack(
+      clockSpec = drawClockStack(
         canvas = canvas,
+        canvasW = w,
+        canvasH = h,
         centerX = w / 2f,
         centerY = midTop + midH * 0.5f,
         maxWidth = innerW,
@@ -618,6 +726,8 @@ object WidgetCanvasRenderer {
         palette = palette,
         canShadow = canShadow,
         context = context,
+        drawClockText = drawClockText,
+        clockTimeZoneId = clockTimeZoneId,
       )
     }
 
@@ -637,6 +747,7 @@ object WidgetCanvasRenderer {
         context = context,
       )
     }
+    return clockSpec
   }
 
   private fun drawStandardFull(
@@ -648,7 +759,9 @@ object WidgetCanvasRenderer {
     palette: WidgetPalette,
     canShadow: Boolean,
     context: Context,
-  ) {
+    drawClockText: Boolean,
+    clockTimeZoneId: String?,
+  ): ClockOverlaySpec? {
     val cqmin = min(w, h)
     val padY = clamp(cqmin * 0.055f, 12f, 24f)
     val padX = clamp(cqmin * 0.070f, 16f, 26f)
@@ -723,8 +836,10 @@ object WidgetCanvasRenderer {
       val showWd = config.showWeekday || config.showDate
       val baseClock = clamp(min(w * 0.175f, midH * (if (showWd) 0.72f else 0.86f)), 24f, 76f)
 
-      drawClockStack(
+      return drawClockStack(
         canvas = canvas,
+        canvasW = w,
+        canvasH = h,
         centerX = w / 2f,
         centerY = midTop + midH * 0.5f,
         maxWidth = innerW,
@@ -737,8 +852,11 @@ object WidgetCanvasRenderer {
         palette = palette,
         canShadow = canShadow,
         context = context,
+        drawClockText = drawClockText,
+        clockTimeZoneId = clockTimeZoneId,
       )
     }
+    return null
   }
 
   private fun drawTempCluster(
@@ -952,6 +1070,8 @@ object WidgetCanvasRenderer {
 
   private fun drawClockStack(
     canvas: Canvas,
+    canvasW: Float,
+    canvasH: Float,
     centerX: Float,
     centerY: Float,
     maxWidth: Float,
@@ -964,17 +1084,24 @@ object WidgetCanvasRenderer {
     palette: WidgetPalette,
     canShadow: Boolean,
     context: Context,
-  ) {
-    val hrStr = s.parts.hourDisplay(config.use24Hour)
-    val minStr = s.parts.minuteDisplay
-    val periodStr = if (showPeriod && !config.use24Hour) s.parts.period else null
+    drawClockText: Boolean,
+    clockTimeZoneId: String?,
+  ): ClockOverlaySpec {
+    // When emitting a native TextClock spec, size against the widest time sample so ticking never clips or wraps.
+    val hrStr = if (drawClockText) s.parts.hourDisplay(config.use24Hour) else if (config.use24Hour) "23" else "12"
+    val minStr = if (drawClockText) s.parts.minuteDisplay else "58"
+    val periodStr = if (showPeriod && !config.use24Hour) {
+      if (drawClockText) s.parts.period else "PM"
+    } else null
 
-    val wdLabel = if (showWeekday) {
+    val hasWd = showWeekday && config.showWeekday
+    val hasDate = showWeekday && config.showDate
+    val wdLabel = if (hasWd || hasDate) {
       buildString {
-        if (config.showWeekday) append(s.parts.weekdayUpper)
-        if (config.showDate) {
+        if (hasWd) append(if (drawClockText) s.parts.weekdayUpper else "WEDNESDAY")
+        if (hasDate) {
           if (isNotEmpty()) append(" · ")
-          append(s.parts.shortDateUpper)
+          append(if (drawClockText) s.parts.shortDateUpper else "SEP 28")
         }
       }.takeIf { it.isNotBlank() }
     } else null
@@ -1014,8 +1141,76 @@ object WidgetCanvasRenderer {
     if (measured > maxWidth && measured > 1f) {
       clockSize *= (maxWidth / measured)
     }
+    if (!drawClockText) {
+      clockSize *= 0.93f
+    }
     clockSize = clockSize.coerceAtLeast(11f)
     clockPaint.textSize = clockSize
+
+    val hourColor = palette.onSurface
+    val colonColor = if (config.twoToneClock) {
+      blendArgb(palette.onSurface, palette.primary, 0.45f)
+    } else {
+      palette.onSurface.withAlphaFactor(0.85f)
+    }
+    val minuteColor = if (config.twoToneClock) {
+      blendArgb(palette.primary, palette.onSurface, 0.16f)
+    } else {
+      palette.onSurface
+    }
+    val periodColor = palette.primary
+    val metaColor = palette.primary.withAlphaFactor(0.96f)
+    val periodSize = (clockSize * 0.30f / config.clockFont.clockScaleBoost).coerceAtLeast(8f)
+    val colonMargin = clockSize * 0.075f
+    val periodGap = if (periodStr != null) clockSize * 0.085f else 0f
+
+    var fittedMetaSize = wdSize
+    if (!drawClockText && wdLabel != null) {
+      val probePaint = bodyPaint(context, config, wdSize, 800, metaColor).apply {
+        letterSpacing = 0.16f
+      }
+      val mw = probePaint.measureText(wdLabel)
+      if (mw > maxWidth && maxWidth > 8f) {
+        fittedMetaSize = (wdSize * (maxWidth / mw) * 0.94f).coerceAtLeast(7.5f)
+      }
+    }
+
+    val halfW = min(maxWidth / 2f, min(centerX, canvasW - centerX)).coerceAtLeast(16f)
+    val halfH = min(maxHeight / 2f, min(centerY, canvasH - centerY)).coerceAtLeast(12f)
+    val slotLeft = (centerX - halfW).coerceIn(0f, canvasW)
+    val slotRight = (centerX + halfW).coerceIn(slotLeft, canvasW)
+    val slotTop = (centerY - halfH).coerceIn(0f, canvasH)
+    val slotBottom = (centerY + halfH).coerceIn(slotTop, canvasH)
+
+    val overlaySpec = ClockOverlaySpec(
+      visible = true,
+      slotPadLeftDp = slotLeft,
+      slotPadTopDp = slotTop,
+      slotPadRightDp = (canvasW - slotRight).coerceAtLeast(0f),
+      slotPadBottomDp = (canvasH - slotBottom).coerceAtLeast(0f),
+      clockSizeDp = clockSize,
+      periodSizeDp = periodSize,
+      metaSizeDp = fittedMetaSize,
+      colonMarginDp = colonMargin,
+      colonLiftDp = clockSize * 0.06f,
+      periodGapDp = periodGap,
+      periodLiftDp = clockSize * 0.08f,
+      metaGapDp = wdGap,
+      showPeriod = showPeriod && !config.use24Hour,
+      showWeekday = hasWd,
+      showDate = hasDate,
+      use24Hour = config.use24Hour,
+      hourColor = hourColor,
+      colonColor = colonColor,
+      minuteColor = minuteColor,
+      periodColor = periodColor,
+      metaColor = metaColor,
+      timeZoneId = clockTimeZoneId,
+    )
+
+    if (!drawClockText) {
+      return overlaySpec
+    }
 
     val bounds = Rect()
     clockPaint.getTextBounds("0", 0, 1, bounds)
@@ -1032,10 +1227,8 @@ object WidgetCanvasRenderer {
     val hrW = clockPaint.measureText(hrStr)
     val colonW = clockPaint.measureText(":")
     val minW = clockPaint.measureText(minStr)
-    val colonMargin = clockSize * 0.075f
-    val periodGap = if (periodStr != null) clockSize * 0.085f else 0f
     if (periodStr != null) {
-      periodPaint.textSize = (clockSize * 0.30f / config.clockFont.clockScaleBoost).coerceAtLeast(8f)
+      periodPaint.textSize = periodSize
     }
     val periodW = if (periodStr != null) periodPaint.measureText(periodStr) else 0f
     val finalW = hrW + colonMargin + colonW + colonMargin + minW + periodGap + periodW
@@ -1043,25 +1236,17 @@ object WidgetCanvasRenderer {
     var x = centerX - finalW / 2f
 
     // Hour
-    clockPaint.color = palette.onSurface
+    clockPaint.color = hourColor
     canvas.drawText(hrStr, x, baselineY, clockPaint)
     x += hrW + colonMargin
 
     // Colon (slightly lifted for optical balance)
-    clockPaint.color = if (config.twoToneClock) {
-      blendArgb(palette.onSurface, palette.primary, 0.45f)
-    } else {
-      palette.onSurface.withAlphaFactor(0.85f)
-    }
+    clockPaint.color = colonColor
     canvas.drawText(":", x, baselineY - clockSize * 0.05f, clockPaint)
     x += colonW + colonMargin
 
     // Minute
-    clockPaint.color = if (config.twoToneClock) {
-      blendArgb(palette.primary, palette.onSurface, 0.16f)
-    } else {
-      palette.onSurface
-    }
+    clockPaint.color = minuteColor
     canvas.drawText(minStr, x, baselineY, clockPaint)
     x += minW
 
@@ -1073,7 +1258,7 @@ object WidgetCanvasRenderer {
 
     // Weekday / Date
     if (wdLabel != null) {
-      val wdPaint = bodyPaint(context, config, wdSize, 800, palette.primary.withAlphaFactor(0.96f)).apply {
+      val wdPaint = bodyPaint(context, config, wdSize, 800, metaColor).apply {
         letterSpacing = 0.20f
         if (canShadow && palette.isDark) {
           setShadowLayer(4f, 0f, 1f, Color.BLACK.withAlphaFraction(0.38f))
@@ -1084,6 +1269,7 @@ object WidgetCanvasRenderer {
       val wdCy = centerY + totalStackH / 2f - wdSize / 2f
       drawCenteredText(canvas, fittedWd, centerX - wdW / 2f, wdCy, wdPaint)
     }
+    return overlaySpec
   }
 
   private fun drawSolarTimeline(

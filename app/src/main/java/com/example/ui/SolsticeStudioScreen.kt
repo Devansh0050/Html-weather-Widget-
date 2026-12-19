@@ -31,12 +31,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.DashboardCustomize
 import androidx.compose.material.icons.outlined.FontDownload
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.DashboardCustomize
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Palette
@@ -73,9 +71,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.DeviceLocationHelper
-import com.example.firebase.CloudUiState
-import com.example.firebase.SavedPreset
-import com.example.ui.components.AiTabPanel
 import com.example.ui.components.DataTabPanel
 import com.example.ui.components.FontsTabPanel
 import com.example.ui.components.LayoutTabPanel
@@ -86,15 +81,11 @@ import kotlinx.coroutines.launch
 @Composable
 fun SolsticeStudioScreen(
   viewModel: StudioViewModel,
-  userDisplayName: String?,
-  userEmail: String?,
   onRequestPinWidget: () -> Boolean,
   onFinishConfigure: () -> Unit,
-  onSignOut: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
-  val presetsState by viewModel.presetsState.collectAsStateWithLifecycle()
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
   val snackbarHostState = remember { SnackbarHostState() }
@@ -201,15 +192,11 @@ fun SolsticeStudioScreen(
           ) {
             StudioControlsPane(
               state = state,
-              presetsState = presetsState,
-              userDisplayName = userDisplayName,
-              userEmail = userEmail,
               viewModel = viewModel,
               onRequestGps = {
                 if (DeviceLocationHelper.hasCoarseLocationPermission(context)) fetchGps()
                 else locationPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
               },
-              onSignOut = onSignOut,
               modifier = Modifier.fillMaxSize(),
             )
           }
@@ -256,15 +243,11 @@ fun SolsticeStudioScreen(
         ) {
           StudioControlsPane(
             state = state,
-            presetsState = presetsState,
-            userDisplayName = userDisplayName,
-            userEmail = userEmail,
             viewModel = viewModel,
             onRequestGps = {
               if (DeviceLocationHelper.hasCoarseLocationPermission(context)) fetchGps()
               else locationPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
             },
-            onSignOut = onSignOut,
             modifier = Modifier.fillMaxSize(),
           )
         }
@@ -305,16 +288,12 @@ fun SolsticeStudioScreen(
 @Composable
 private fun StudioControlsPane(
   state: StudioUiState,
-  presetsState: CloudUiState<List<SavedPreset>>,
-  userDisplayName: String?,
-  userEmail: String?,
   viewModel: StudioViewModel,
   onRequestGps: () -> Unit,
-  onSignOut: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Column(modifier = modifier) {
-    // Sleek 5-tab compact selector
+    // Sleek 4-tab pill selector
     StudioTabBar(
       selectedTab = state.selectedTab,
       onSelectTab = viewModel::selectTab,
@@ -334,12 +313,7 @@ private fun StudioControlsPane(
       when (tab) {
         StudioTab.THEME -> ThemeTabPanel(
           config = state.config,
-          presetsState = presetsState,
-          isSavingPreset = state.isSavingPreset,
           onUpdate = viewModel::updateConfig,
-          onSavePreset = viewModel::saveCurrentAsPreset,
-          onApplyPreset = viewModel::applyPreset,
-          onDeletePreset = viewModel::deletePreset,
         )
         StudioTab.FONTS -> FontsTabPanel(
           config = state.config,
@@ -349,18 +323,6 @@ private fun StudioControlsPane(
           config = state.config,
           onUpdate = viewModel::updateConfig,
         )
-        StudioTab.AI -> AiTabPanel(
-          weather = state.weather,
-          briefingState = state.briefingState,
-          stylePrompt = state.stylePrompt,
-          styleState = state.styleState,
-          isSavingPreset = state.isSavingPreset,
-          onGenerateBriefing = viewModel::generateWeatherBriefing,
-          onStylePromptChange = viewModel::updateStylePrompt,
-          onGenerateStyle = viewModel::generateWidgetStyle,
-          onApplyStyle = viewModel::applyAiStyle,
-          onSaveStyleAsPreset = viewModel::saveAiStyleAsPreset,
-        )
         StudioTab.DATA -> DataTabPanel(
           config = state.config,
           weather = state.weather,
@@ -369,9 +331,6 @@ private fun StudioControlsPane(
           cityResults = state.cityResults,
           isSearchingCity = state.isSearchingCity,
           hasSearchedCity = state.hasSearchedCity,
-          userDisplayName = userDisplayName,
-          userEmail = userEmail,
-          syncStatus = state.cloudSyncStatus,
           onCityQueryChange = viewModel::onCityQueryChange,
           onClearCitySearch = viewModel::clearCitySearch,
           onSelectCity = viewModel::selectCity,
@@ -380,7 +339,6 @@ private fun StudioControlsPane(
           onUpdate = viewModel::updateConfig,
           onRefreshNow = { viewModel.refreshWeather(force = true) },
           onResetDefaults = viewModel::resetDefaults,
-          onSignOut = onSignOut,
         )
       }
     }
@@ -405,7 +363,6 @@ private fun StudioTabBar(
       TabMeta(StudioTab.THEME, R.string.tab_theme, Icons.Rounded.Palette, Icons.Outlined.Palette),
       TabMeta(StudioTab.FONTS, R.string.tab_fonts, Icons.Rounded.FontDownload, Icons.Outlined.FontDownload),
       TabMeta(StudioTab.LAYOUT, R.string.tab_layout, Icons.Rounded.DashboardCustomize, Icons.Outlined.DashboardCustomize),
-      TabMeta(StudioTab.AI, R.string.tab_ai, Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome),
       TabMeta(StudioTab.DATA, R.string.tab_data, Icons.Rounded.Tune, Icons.Outlined.Tune),
     )
   }

@@ -63,13 +63,14 @@ object SolsticeWidgetScheduler {
 
     if (!SolsticeWidgetUpdater.hasActiveWidgets(appCtx)) return
 
-    val now = System.currentTimeMillis()
-    val nextMinute = ((now / 60_000L) + 1L) * 60_000L + 150L
+    // Native TextClock stays synced with the status bar with zero wakeups;
+    // refresh the rendered solar day-progress bar roughly every 10 minutes.
+    val nextSolarTick = System.currentTimeMillis() + 10L * 60_000L
     runCatching {
-      alarmManager.setWindow(AlarmManager.RTC, nextMinute, 10_000L, pi)
+      alarmManager.setWindow(AlarmManager.RTC, nextSolarTick, 60_000L, pi)
     }.onFailure {
       runCatching {
-        alarmManager.set(AlarmManager.RTC, nextMinute, pi)
+        alarmManager.set(AlarmManager.RTC, nextSolarTick, pi)
       }
     }
   }

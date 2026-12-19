@@ -66,7 +66,6 @@ import com.example.model.TemperatureUnit
 import com.example.model.WeatherData
 import com.example.model.WidgetConfig
 import com.example.model.WidgetTapAction
-import com.example.ui.CloudSyncStatus
 import java.util.Locale
 
 @Composable
@@ -256,9 +255,6 @@ fun DataTabPanel(
   cityResults: List<CitySearchResult>,
   isSearchingCity: Boolean,
   hasSearchedCity: Boolean,
-  userDisplayName: String?,
-  userEmail: String?,
-  syncStatus: CloudSyncStatus,
   onCityQueryChange: (String) -> Unit,
   onClearCitySearch: () -> Unit,
   onSelectCity: (CitySearchResult) -> Unit,
@@ -267,7 +263,6 @@ fun DataTabPanel(
   onUpdate: ((WidgetConfig) -> WidgetConfig) -> Unit,
   onRefreshNow: () -> Unit,
   onResetDefaults: () -> Unit,
-  onSignOut: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   LazyColumn(
@@ -552,14 +547,6 @@ fun DataTabPanel(
       }
     }
 
-    item {
-      AccountSyncCard(
-        userDisplayName = userDisplayName,
-        userEmail = userEmail,
-        syncStatus = syncStatus,
-        onSignOut = onSignOut,
-      )
-    }
   }
 }
 

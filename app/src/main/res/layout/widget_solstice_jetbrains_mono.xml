@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <ImageView
+        android:id="@+id/widget_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/widget_name"
+        android:scaleType="fitXY" />
+
+    <FrameLayout
+        android:id="@+id/widget_clock_slot"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/widget_clock_stack"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/widget_clock_row"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:gravity="center_horizontal"
+                android:orientation="horizontal">
+
+                <TextClock
+                    android:id="@+id/clock_hour"
+                    style="@style/SolsticeClockDigitBase"
+                    android:layout_gravity="bottom"
+                    android:fontFamily="@font/jetbrains_mono"
+                    android:format12Hour="h"
+                    android:format24Hour="HH"
+                    android:letterSpacing="-0.03"
+                    android:textFontWeight="700"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/clock_colon"
+                    style="@style/SolsticeClockDigitBase"
+                    android:layout_gravity="center_vertical"
+                    android:fontFamily="@font/jetbrains_mono"
+                    android:text=":"
+                    android:textFontWeight="700"
+                    android:textStyle="bold" />
+
+                <TextClock
+                    android:id="@+id/clock_minute"
+                    style="@style/SolsticeClockDigitBase"
+                    android:layout_gravity="bottom"
+                    android:fontFamily="@font/jetbrains_mono"
+                    android:format12Hour="mm"
+                    android:format24Hour="mm"
+                    android:letterSpacing="-0.03"
+                    android:textFontWeight="700"
+                    android:textStyle="bold" />
+
+                <TextClock
+                    android:id="@+id/clock_period"
+                    style="@style/SolsticeClockPeriod"
+                    android:layout_gravity="bottom"
+                    android:format12Hour="a"
+                    android:format24Hour="" />
+            </LinearLayout>
+
+            <TextClock
+                android:id="@+id/clock_meta"
+                style="@style/SolsticeClockMeta"
+                android:format12Hour="EEEE' · 'MMM d"
+                android:format24Hour="EEEE' · 'MMM d" />
+        </LinearLayout>
+    </FrameLayout>
+
+</FrameLayout>
