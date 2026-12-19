@@ -1,0 +1,265 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Core Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidFontId(fontId) {
+      return fontId is string &&
+        fontId.size() <= 32 &&
+        fontId in [
+          'anton',
+          'outfit',
+          'bebas_neue',
+          'space_grotesk',
+          'syne',
+          'jetbrains_mono',
+          'plus_jakarta_sans',
+          'dm_sans',
+          'inter'
+        ];
+    }
+
+    // --- Shared Native WidgetSettings Map Validator ---
+    function isValidWidgetSettings(s) {
+      return s is map &&
+        s.keys().hasAll([
+          'appearanceMode',
+          'themePreset',
+          'backgroundOpacity',
+          'hasCustomOpacity',
+          'borderOpacity',
+          'cornerRadiusDp',
+          'ambientGlow',
+          'textShadow',
+          'clockFont',
+          'bodyFont',
+          'clockScale',
+          'twoToneClock',
+          'use24Hour',
+          'showClock',
+          'showWeekday',
+          'showDate',
+          'showCondition',
+          'showWeatherIcon',
+          'showAqi',
+          'showHighLow',
+          'showCity',
+          'showSolarTrack',
+          'showSunTimes',
+          'showDayProgress',
+          'temperatureUnit',
+          'tapAction',
+          'refreshIntervalMinutes',
+          'locationMode'
+        ]) &&
+        s.keys().hasOnly([
+          'appearanceMode',
+          'themePreset',
+          'backgroundOpacity',
+          'hasCustomOpacity',
+          'borderOpacity',
+          'cornerRadiusDp',
+          'ambientGlow',
+          'textShadow',
+          'clockFont',
+          'bodyFont',
+          'clockScale',
+          'twoToneClock',
+          'use24Hour',
+          'showClock',
+          'showWeekday',
+          'showDate',
+          'showCondition',
+          'showWeatherIcon',
+          'showAqi',
+          'showHighLow',
+          'showCity',
+          'showSolarTrack',
+          'showSunTimes',
+          'showDayProgress',
+          'temperatureUnit',
+          'tapAction',
+          'refreshIntervalMinutes',
+          'locationMode',
+          'customLat',
+          'customLon',
+          'customCityName',
+          'customTimeZone'
+        ]) &&
+        s.appearanceMode is string && s.appearanceMode.size() <= 16 && s.appearanceMode in ['auto', 'dark', 'light'] &&
+        s.themePreset is string && s.themePreset.size() <= 32 && s.themePreset in [
+          'dynamic',
+          'obsidian_mint',
+          'solar_amber',
+          'nordic_frost',
+          'rose_quartz',
+          'sage_mist',
+          'cobalt_indigo',
+          'monochrome'
+        ] &&
+        s.backgroundOpacity is number && s.backgroundOpacity >= 0 && s.backgroundOpacity <= 1 &&
+        s.hasCustomOpacity is bool &&
+        s.borderOpacity is number && s.borderOpacity >= 0 && s.borderOpacity <= 1 &&
+        s.cornerRadiusDp is number && s.cornerRadiusDp >= 0 && s.cornerRadiusDp <= 44 &&
+        s.ambientGlow is bool &&
+        s.textShadow is bool &&
+        isValidFontId(s.clockFont) &&
+        isValidFontId(s.bodyFont) &&
+        s.clockScale is number && s.clockScale >= 0.75 && s.clockScale <= 1.35 &&
+        s.twoToneClock is bool &&
+        s.use24Hour is bool &&
+        s.showClock is bool &&
+        s.showWeekday is bool &&
+        s.showDate is bool &&
+        s.showCondition is bool &&
+        s.showWeatherIcon is bool &&
+        s.showAqi is bool &&
+        s.showHighLow is bool &&
+        s.showCity is bool &&
+        s.showSolarTrack is bool &&
+        s.showSunTimes is bool &&
+        s.showDayProgress is bool &&
+        s.temperatureUnit is string && s.temperatureUnit.size() <= 4 && s.temperatureUnit in ['c', 'f'] &&
+        s.tapAction is string && s.tapAction.size() <= 16 && s.tapAction in ['refresh', 'customize'] &&
+        s.refreshIntervalMinutes is int && s.refreshIntervalMinutes in [5, 15, 30, 60, 120, 360] &&
+        s.locationMode is string && s.locationMode.size() <= 16 && s.locationMode in ['auto_ip', 'gps', 'custom'] &&
+        (!('customLat' in s) || s.customLat == null || (s.customLat is number && s.customLat >= -90 && s.customLat <= 90)) &&
+        (!('customLon' in s) || s.customLon == null || (s.customLon is number && s.customLon >= -180 && s.customLon <= 180)) &&
+        (!('customCityName' in s) || s.customCityName == null || (s.customCityName is string && s.customCityName.size() >= 1 && s.customCityName.size() <= 100)) &&
+        (!('customTimeZone' in s) || s.customTimeZone == null || (s.customTimeZone is string && s.customTimeZone.size() >= 1 && s.customTimeZone.size() <= 80));
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'displayName', 'photoUrl', 'createdAt', 'updatedAt']) &&
+        data.userId is string && data.userId.size() <= 128 && data.userId == request.auth.uid &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 1024)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWidgetConfigDoc(data) {
+      return data.keys().hasAll(['userId', 'settings', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'settings', 'createdAt', 'updatedAt']) &&
+        data.userId is string && data.userId.size() <= 128 && data.userId == request.auth.uid &&
+        isValidWidgetSettings(data.settings) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSavedPreset(data) {
+      return data.keys().hasAll(['userId', 'name', 'settings', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'name', 'settings', 'createdAt', 'updatedAt']) &&
+        data.userId is string && data.userId.size() <= 128 && data.userId == request.auth.uid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
+        isValidWidgetSettings(data.settings) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidUserProfile(incoming()) &&
+        isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt && (
+          // Action: Update display name / avatar
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'updatedAt'])
+        );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Synced active widget configuration (e.g. configs/default)
+      match /configs/{configId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(configId);
+        allow list: if false;
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(configId) &&
+          isValidWidgetConfigDoc(incoming());
+
+        allow update: if isSignedIn() &&
+          isValidWidgetConfigDoc(incoming()) &&
+          isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(configId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt && (
+            // Action: Replace widget settings snapshot
+            incoming().diff(existing()).affectedKeys().hasOnly(['settings', 'updatedAt'])
+          );
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(configId);
+      }
+
+      // Saved reusable custom widget style presets
+      match /presets/{presetId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(presetId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(presetId) &&
+          isValidSavedPreset(incoming());
+
+        allow update: if isSignedIn() &&
+          isValidSavedPreset(incoming()) &&
+          isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(presetId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt && (
+            // Action: Rename preset
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt']) ||
+            // Action: Update preset settings
+            incoming().diff(existing()).affectedKeys().hasOnly(['settings', 'updatedAt']) ||
+            // Action: Rename and update preset settings
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'settings', 'updatedAt'])
+          );
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(presetId);
+      }
+    }
+  }
+}

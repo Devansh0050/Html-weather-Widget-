@@ -20,6 +20,7 @@
     <string name="tab_theme">Theme</string>
     <string name="tab_fonts">Fonts</string>
     <string name="tab_layout">Layout</string>
+    <string name="tab_ai">AI</string>
     <string name="tab_data">Data</string>
 
     <!-- Appearance & Theme -->
@@ -101,4 +102,56 @@
     <string name="preview_custom_size">Custom</string>
     <string name="editing_widget_badge">Widget #%1$d</string>
     <string name="editing_all_widgets">All widgets</string>
+
+    <!-- Authentication -->
+    <string name="auth_tagline">Live weather widget with cloud sync and Gemini styling.</string>
+    <string name="auth_title">Sign in to continue</string>
+    <string name="auth_subtitle">Keep your custom widget styles backed up across devices and unlock Gemini weather insights.</string>
+    <string name="auth_feature_sync">Sync widget layout and saved presets via Firebase</string>
+    <string name="auth_feature_gemini">Generate live briefings and widget themes with Gemini</string>
+    <string name="action_sign_in_google">Sign in with Google</string>
+    <string name="auth_checking">Checking account…</string>
+    <string name="auth_signing_in">Signing in…</string>
+
+    <!-- Cloud Sync & Presets -->
+    <string name="section_saved_presets">Saved Cloud Presets</string>
+    <string name="action_save_style">Save style</string>
+    <string name="presets_loading">Loading saved presets…</string>
+    <string name="presets_empty">Save your favorite widget combinations to switch or restore them across devices.</string>
+    <string name="action_delete_preset">Delete preset %1$s</string>
+    <string name="dialog_save_preset_title">Save Widget Style</string>
+    <string name="label_preset_name">Preset name</string>
+    <string name="hint_preset_name">e.g. Midnight Frost</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="status_preset_saved">Saved \"%1$s\" to cloud</string>
+    <string name="status_preset_applied">Applied \"%1$s\"</string>
+    <string name="status_preset_deleted">Removed \"%1$s\"</string>
+    <string name="section_cloud_account">Account &amp; Sync</string>
+    <string name="account_default_name">Solstice User</string>
+    <string name="sync_status_synced">Widget settings synced with Firebase</string>
+    <string name="sync_status_syncing">Syncing changes to Firebase…</string>
+    <string name="sync_error_generic">Cloud sync paused. Check your connection.</string>
+    <string name="action_sign_out">Sign out</string>
+
+    <!-- Gemini AI -->
+    <string name="section_ai_briefing">Gemini Weather Briefing</string>
+    <string name="ai_briefing_title">Right Now</string>
+    <string name="ai_briefing_idle">Get a quick summary of what it feels like, what to wear, and an outdoor or air-quality tip.</string>
+    <string name="ai_briefing_needs_weather">Refresh live weather first to generate a briefing.</string>
+    <string name="ai_briefing_loading">Writing your briefing…</string>
+    <string name="action_generate_briefing">Generate briefing</string>
+    <string name="action_regenerate_briefing">Refresh briefing</string>
+    <string name="section_ai_stylist">Gemini Widget Stylist</string>
+    <string name="ai_stylist_desc">Describe a mood or let Gemini match your widget palette, typography, and glass opacity to the current weather.</string>
+    <string name="hint_ai_stylist">e.g. Moody neon drizzle, crisp paper</string>
+    <string name="ai_mood_match_weather">Match my weather</string>
+    <string name="ai_mood_cozy_rain">Cozy rainy night</string>
+    <string name="ai_mood_minimal_frost">Minimal frost</string>
+    <string name="ai_mood_bold_sunset">Bold sunset</string>
+    <string name="ai_stylist_loading">Designing style…</string>
+    <string name="action_generate_style">Style with Gemini</string>
+    <string name="action_apply_style">Apply style</string>
+    <string name="ai_error_timeout">Gemini timed out. Please try again.</string>
+    <string name="ai_error_generic">Could not reach Gemini. Please try again.</string>
 </resources>

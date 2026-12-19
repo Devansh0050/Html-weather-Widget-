@@ -2,7 +2,6 @@ package com.example.ui
 
 import android.Manifest
 import android.content.Intent
-import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -32,10 +31,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.DashboardCustomize
 import androidx.compose.material.icons.outlined.FontDownload
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.DashboardCustomize
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Palette
@@ -72,6 +73,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.DeviceLocationHelper
+import com.example.firebase.CloudUiState
+import com.example.firebase.SavedPreset
+import com.example.ui.components.AiTabPanel
 import com.example.ui.components.DataTabPanel
 import com.example.ui.components.FontsTabPanel
 import com.example.ui.components.LayoutTabPanel
@@ -82,11 +86,15 @@ import kotlinx.coroutines.launch
 @Composable
 fun SolsticeStudioScreen(
   viewModel: StudioViewModel,
+  userDisplayName: String?,
+  userEmail: String?,
   onRequestPinWidget: () -> Boolean,
   onFinishConfigure: () -> Unit,
+  onSignOut: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
+  val presetsState by viewModel.presetsState.collectAsStateWithLifecycle()
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
   val snackbarHostState = remember { SnackbarHostState() }
@@ -193,11 +201,15 @@ fun SolsticeStudioScreen(
           ) {
             StudioControlsPane(
               state = state,
+              presetsState = presetsState,
+              userDisplayName = userDisplayName,
+              userEmail = userEmail,
               viewModel = viewModel,
               onRequestGps = {
                 if (DeviceLocationHelper.hasCoarseLocationPermission(context)) fetchGps()
                 else locationPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
               },
+              onSignOut = onSignOut,
               modifier = Modifier.fillMaxSize(),
             )
           }
@@ -244,11 +256,15 @@ fun SolsticeStudioScreen(
         ) {
           StudioControlsPane(
             state = state,
+            presetsState = presetsState,
+            userDisplayName = userDisplayName,
+            userEmail = userEmail,
             viewModel = viewModel,
             onRequestGps = {
               if (DeviceLocationHelper.hasCoarseLocationPermission(context)) fetchGps()
               else locationPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
             },
+            onSignOut = onSignOut,
             modifier = Modifier.fillMaxSize(),
           )
         }
@@ -289,12 +305,16 @@ fun SolsticeStudioScreen(
 @Composable
 private fun StudioControlsPane(
   state: StudioUiState,
+  presetsState: CloudUiState<List<SavedPreset>>,
+  userDisplayName: String?,
+  userEmail: String?,
   viewModel: StudioViewModel,
   onRequestGps: () -> Unit,
+  onSignOut: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Column(modifier = modifier) {
-    // Sleek 4-tab pill selector
+    // Sleek 5-tab compact selector
     StudioTabBar(
       selectedTab = state.selectedTab,
       onSelectTab = viewModel::selectTab,
@@ -314,7 +334,12 @@ private fun StudioControlsPane(
       when (tab) {
         StudioTab.THEME -> ThemeTabPanel(
           config = state.config,
+          presetsState = presetsState,
+          isSavingPreset = state.isSavingPreset,
           onUpdate = viewModel::updateConfig,
+          onSavePreset = viewModel::saveCurrentAsPreset,
+          onApplyPreset = viewModel::applyPreset,
+          onDeletePreset = viewModel::deletePreset,
         )
         StudioTab.FONTS -> FontsTabPanel(
           config = state.config,
@@ -324,6 +349,18 @@ private fun StudioControlsPane(
           config = state.config,
           onUpdate = viewModel::updateConfig,
         )
+        StudioTab.AI -> AiTabPanel(
+          weather = state.weather,
+          briefingState = state.briefingState,
+          stylePrompt = state.stylePrompt,
+          styleState = state.styleState,
+          isSavingPreset = state.isSavingPreset,
+          onGenerateBriefing = viewModel::generateWeatherBriefing,
+          onStylePromptChange = viewModel::updateStylePrompt,
+          onGenerateStyle = viewModel::generateWidgetStyle,
+          onApplyStyle = viewModel::applyAiStyle,
+          onSaveStyleAsPreset = viewModel::saveAiStyleAsPreset,
+        )
         StudioTab.DATA -> DataTabPanel(
           config = state.config,
           weather = state.weather,
@@ -332,6 +369,9 @@ private fun StudioControlsPane(
           cityResults = state.cityResults,
           isSearchingCity = state.isSearchingCity,
           hasSearchedCity = state.hasSearchedCity,
+          userDisplayName = userDisplayName,
+          userEmail = userEmail,
+          syncStatus = state.cloudSyncStatus,
           onCityQueryChange = viewModel::onCityQueryChange,
           onClearCitySearch = viewModel::clearCitySearch,
           onSelectCity = viewModel::selectCity,
@@ -340,6 +380,7 @@ private fun StudioControlsPane(
           onUpdate = viewModel::updateConfig,
           onRefreshNow = { viewModel.refreshWeather(force = true) },
           onResetDefaults = viewModel::resetDefaults,
+          onSignOut = onSignOut,
         )
       }
     }
@@ -364,12 +405,13 @@ private fun StudioTabBar(
       TabMeta(StudioTab.THEME, R.string.tab_theme, Icons.Rounded.Palette, Icons.Outlined.Palette),
       TabMeta(StudioTab.FONTS, R.string.tab_fonts, Icons.Rounded.FontDownload, Icons.Outlined.FontDownload),
       TabMeta(StudioTab.LAYOUT, R.string.tab_layout, Icons.Rounded.DashboardCustomize, Icons.Outlined.DashboardCustomize),
+      TabMeta(StudioTab.AI, R.string.tab_ai, Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome),
       TabMeta(StudioTab.DATA, R.string.tab_data, Icons.Rounded.Tune, Icons.Outlined.Tune),
     )
   }
 
   Surface(
-    shape = CircleShape,
+    shape = RoundedCornerShape(22.dp),
     color = MaterialTheme.colorScheme.surfaceContainer,
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
     modifier = modifier,
@@ -393,30 +435,30 @@ private fun StudioTabBar(
           animationSpec = tween(180),
           label = "tab_fg",
         )
-        Row(
+        Column(
           modifier = Modifier
             .weight(1f)
             .heightIn(min = 48.dp)
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(18.dp))
             .background(bgColor)
             .clickable { onSelectTab(meta.tab) }
-            .padding(horizontal = 6.dp)
+            .padding(horizontal = 2.dp, vertical = 5.dp)
             .testTag("studio_tab_${meta.tab.name.lowercase()}"),
-          horizontalArrangement = Arrangement.Center,
-          verticalAlignment = Alignment.CenterVertically,
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.Center,
         ) {
           Icon(
             imageVector = if (selected) meta.selectedIcon else meta.unselectedIcon,
             contentDescription = null,
             tint = contentColor,
-            modifier = Modifier.size(17.dp),
+            modifier = Modifier.size(18.dp),
           )
-          Spacer(modifier = Modifier.width(5.dp))
+          Spacer(modifier = Modifier.height(2.dp))
           Text(
             text = stringResource(meta.labelRes),
-            style = MaterialTheme.typography.labelLarge.copy(
+            style = MaterialTheme.typography.labelSmall.copy(
               fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-              fontSize = 12.sp,
+              fontSize = 10.5.sp,
             ),
             color = contentColor,
             maxLines = 1,

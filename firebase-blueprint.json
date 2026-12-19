@@ -1,0 +1,293 @@
+{
+  "entities": {
+    "WidgetSettings": {
+      "title": "WidgetSettings",
+      "description": "Native map storing all Solstice home screen weather widget visual, layout, refresh, and location settings.",
+      "type": "object",
+      "properties": {
+        "appearanceMode": {
+          "type": "string",
+          "enum": ["auto", "dark", "light"],
+          "description": "Light, dark, or system-automatic appearance."
+        },
+        "themePreset": {
+          "type": "string",
+          "enum": [
+            "dynamic",
+            "obsidian_mint",
+            "solar_amber",
+            "nordic_frost",
+            "rose_quartz",
+            "sage_mist",
+            "cobalt_indigo",
+            "monochrome"
+          ],
+          "description": "Selected Solstice widget color palette."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "description": "Surface opacity fraction from 0.0 to 1.0."
+        },
+        "hasCustomOpacity": {
+          "type": "boolean",
+          "description": "Whether the user explicitly set a custom background opacity."
+        },
+        "borderOpacity": {
+          "type": "number",
+          "description": "Border opacity fraction from 0.0 to 1.0."
+        },
+        "cornerRadiusDp": {
+          "type": "number",
+          "description": "Corner radius in dp from 0 to 44."
+        },
+        "ambientGlow": {
+          "type": "boolean",
+          "description": "Enables radial corner accent glow."
+        },
+        "textShadow": {
+          "type": "boolean",
+          "description": "Enables subtle text shadow for wallpaper legibility."
+        },
+        "clockFont": {
+          "type": "string",
+          "enum": [
+            "anton",
+            "outfit",
+            "bebas_neue",
+            "space_grotesk",
+            "syne",
+            "jetbrains_mono",
+            "plus_jakarta_sans",
+            "dm_sans",
+            "inter"
+          ],
+          "description": "Bundled font ID for the widget clock."
+        },
+        "bodyFont": {
+          "type": "string",
+          "enum": [
+            "anton",
+            "outfit",
+            "bebas_neue",
+            "space_grotesk",
+            "syne",
+            "jetbrains_mono",
+            "plus_jakarta_sans",
+            "dm_sans",
+            "inter"
+          ],
+          "description": "Bundled font ID for weather and label text."
+        },
+        "clockScale": {
+          "type": "number",
+          "description": "Clock scale multiplier from 0.75 to 1.35."
+        },
+        "twoToneClock": {
+          "type": "boolean",
+          "description": "Tints clock minutes in the active accent color."
+        },
+        "use24Hour": {
+          "type": "boolean",
+          "description": "Formats clock in 24-hour time."
+        },
+        "showClock": {
+          "type": "boolean"
+        },
+        "showWeekday": {
+          "type": "boolean"
+        },
+        "showDate": {
+          "type": "boolean"
+        },
+        "showCondition": {
+          "type": "boolean"
+        },
+        "showWeatherIcon": {
+          "type": "boolean"
+        },
+        "showAqi": {
+          "type": "boolean"
+        },
+        "showHighLow": {
+          "type": "boolean"
+        },
+        "showCity": {
+          "type": "boolean"
+        },
+        "showSolarTrack": {
+          "type": "boolean"
+        },
+        "showSunTimes": {
+          "type": "boolean"
+        },
+        "showDayProgress": {
+          "type": "boolean"
+        },
+        "temperatureUnit": {
+          "type": "string",
+          "enum": ["c", "f"]
+        },
+        "tapAction": {
+          "type": "string",
+          "enum": ["refresh", "customize"]
+        },
+        "refreshIntervalMinutes": {
+          "type": "integer",
+          "enum": [5, 15, 30, 60, 120, 360]
+        },
+        "locationMode": {
+          "type": "string",
+          "enum": ["auto_ip", "gps", "custom"]
+        },
+        "customLat": {
+          "type": "number",
+          "description": "Optional latitude in range -90 to 90 when pinned or GPS."
+        },
+        "customLon": {
+          "type": "number",
+          "description": "Optional longitude in range -180 to 180 when pinned or GPS."
+        },
+        "customCityName": {
+          "type": "string",
+          "description": "Optional display city name (1 to 100 chars)."
+        },
+        "customTimeZone": {
+          "type": "string",
+          "description": "Optional IANA timezone ID (1 to 80 chars)."
+        }
+      },
+      "required": [
+        "appearanceMode",
+        "themePreset",
+        "backgroundOpacity",
+        "hasCustomOpacity",
+        "borderOpacity",
+        "cornerRadiusDp",
+        "ambientGlow",
+        "textShadow",
+        "clockFont",
+        "bodyFont",
+        "clockScale",
+        "twoToneClock",
+        "use24Hour",
+        "showClock",
+        "showWeekday",
+        "showDate",
+        "showCondition",
+        "showWeatherIcon",
+        "showAqi",
+        "showHighLow",
+        "showCity",
+        "showSolarTrack",
+        "showSunTimes",
+        "showDayProgress",
+        "temperatureUnit",
+        "tapAction",
+        "refreshIntervalMinutes",
+        "locationMode"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user display metadata stored without email PII.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name (1 to 80 chars)."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional profile avatar URL (0 to 1024 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "WidgetConfigDoc": {
+      "title": "WidgetConfigDoc",
+      "description": "Synced active widget configuration for a user (document ID 'default').",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "settings": {
+          "type": "object",
+          "$ref": "#/entities/WidgetSettings",
+          "description": "Native widget settings map."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "settings", "createdAt", "updatedAt"]
+    },
+    "SavedPreset": {
+      "title": "SavedPreset",
+      "description": "User-saved reusable widget style preset synced across devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Preset display name (1 to 40 chars)."
+        },
+        "settings": {
+          "type": "object",
+          "$ref": "#/entities/WidgetSettings",
+          "description": "Native widget settings snapshot."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "name", "settings", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile document accessible only by its owner."
+    },
+    "/users/{userId}/configs/{configId}": {
+      "schema": { "$ref": "#/entities/WidgetConfigDoc" },
+      "description": "Synced widget configuration document (document ID 'default') owned by the user."
+    },
+    "/users/{userId}/presets/{presetId}": {
+      "schema": { "$ref": "#/entities/SavedPreset" },
+      "description": "Saved custom widget style presets owned by the user."
+    }
+  }
+}

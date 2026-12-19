@@ -59,6 +59,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.firebase.CloudUiState
+import com.example.firebase.SavedPreset
 import com.example.model.AppearanceMode
 import com.example.model.WidgetConfig
 import com.example.model.WidgetFont
@@ -70,7 +72,12 @@ import kotlin.math.roundToInt
 @Composable
 fun ThemeTabPanel(
   config: WidgetConfig,
+  presetsState: CloudUiState<List<SavedPreset>>,
+  isSavingPreset: Boolean,
   onUpdate: ((WidgetConfig) -> WidgetConfig) -> Unit,
+  onSavePreset: (String) -> Unit,
+  onApplyPreset: (SavedPreset) -> Unit,
+  onDeletePreset: (SavedPreset) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
@@ -217,6 +224,16 @@ fun ThemeTabPanel(
           }
         }
       }
+    }
+
+    item {
+      SavedPresetsSection(
+        presetsState = presetsState,
+        isSavingPreset = isSavingPreset,
+        onSavePreset = onSavePreset,
+        onApplyPreset = onApplyPreset,
+        onDeletePreset = onDeletePreset,
+      )
     }
 
     item {
